@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자유로운 개발자 김민재 | 포트폴리오</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        bookCream: '#FDFBF7',
+                        bookDark: '#121214',
+                        bookSepia: '#F4EBE1',
+                        accentGreen: '#2D5A27',
+                        accentSage: '#8FA89B',
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', 'Inter', 'sans-serif'],
+                        serif: ['MaruBuri', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Web-safe Serif (감성적인 서체 추가) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Maru+Buri:wght@300;400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Pretendard:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Alpine.js (인터랙티브 상태 관리를 위한 경량 JS 프레임워크) -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+        }
+        .font-serif-custom {
+            font-family: 'Maru Buri', 'Nanum Myeongjo', serif;
+        }
+    </style>
+</head>
+<body x-data="portfolioApp()" :class="darkMode ? 'dark bg-bookDark text-gray-200' : 'bg-bookCream text-gray-800'" class="transition-colors duration-300 min-h-screen">
+
+    <!-- 1. HEADER & NAVIGATION -->
+    <header class="sticky top-0 z-40 backdrop-blur-md border-b transition-colors duration-300"
+            :class="darkMode ? 'bg-bookDark/80 border-gray-800' : 'bg-bookCream/80 border-amber-100'">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- 로고 -->
+            <a href="#" class="flex items-center gap-2 group">
+                <span class="text-xl font-bold tracking-tight font-serif-custom text-accentGreen dark:text-accentSage transition-colors">
+                    Minjae.dev <span class="text-xs font-sans font-light px-2 py-0.5 rounded-full border border-accentGreen/30 dark:border-accentSage/30">자유로운 사색가</span>
+                </span>
+            </a>
+
+            <!-- 네비게이션 메뉴 (데스크탑) -->
+            <nav class="hidden md:flex items-center gap-8 font-medium">
+                <a href="#about" class="hover:text-accentGreen dark:hover:text-accentSage transition-colors">소개</a>
+                <a href="#bookshelf" class="hover:text-accentGreen dark:hover:text-accentSage transition-colors">서재</a>
+                <a href="#projects" class="hover:text-accentGreen dark:hover:text-accentSage transition-colors">프로젝트</a>
+                <a href="#contact" class="hover:text-accentGreen dark:hover:text-accentSage transition-colors">연락처</a>
+            </nav>
+
+            <!-- 우측 제어 아이콘 (다크모드 및 모바일 메뉴) -->
+            <div class="flex items-center gap-4">
+                <!-- 다크모드 토글 버튼 -->
+                <button @click="toggleDarkMode()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors" aria-label="다크 모드 전환">
+                    <i :class="darkMode ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-gray-600'"></i>
+                </button>
+
+                <!-- 모바일 메뉴 버튼 -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors">
+                    <i :class="mobileMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 모바일 메뉴 드롭다운 -->
+        <div x-show="mobileMenuOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-4"
+             class="md:hidden border-b border-gray-200 dark:border-gray-800 px-6 py-4 space-y-3 bg-opacity-95"
+             :class="darkMode ? 'bg-bookDark' : 'bg-bookCream'">
+            <a href="#about" @click="mobileMenuOpen = false" class="block py-2 hover:text-accentGreen dark:hover:text-accentSage">소개</a>
+            <a href="#bookshelf" @click="mobileMenuOpen = false" class="block py-2 hover:text-accentGreen dark:hover:text-accentSage">서재</a>
+            <a href="#projects" @click="mobileMenuOpen = false" class="block py-2 hover:text-accentGreen dark:hover:text-accentSage">프로젝트</a>
+            <a href="#contact" @click="mobileMenuOpen = false" class="block py-2 hover:text-accentGreen dark:hover:text-accentSage">연락처</a>
+        </div>
+    </header>
+
+    <!-- 2. HERO SECTION -->
+    <section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden py-12 px-6">
+        <!-- 배경 장식 요소 (책 무늬 및 은은한 광원) -->
+        <div class="absolute inset-0 opacity-5 pointer-events-none">
+            <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+            </svg>
+        </div>
+
+        <div class="max-w-4xl mx-auto text-center z-10">
+            <!-- 뱃지 -->
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-6 transition-colors"
+                  :class="darkMode ? 'bg-accentSage/10 text-accentSage border border-accentSage/20' : 'bg-accentGreen/10 text-accentGreen border border-accentGreen/20'">
+                <i class="fa-solid fa-book-open"></i> 책 속에서 발견하는 코드의 질서
+            </span>
+
+            <!-- 타이틀 -->
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 font-serif-custom leading-tight">
+                안녕하세요, <br>
+                <span class="text-accentGreen dark:text-accentSage">자유로운 사색가이자 개발자</span> <br>
+                <span class="underline decoration-wavy decoration-accentSage/40">김민재</span>입니다.
+            </h1>
+
+            <!-- 설명글 -->
+            <p class="text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed font-light text-gray-600 dark:text-gray-400">
+                얽매이지 않은 상상력으로 화면을 설계하고, 책장의 정갈한 여백처럼 독자(사용자)가 편히 읽을 수 있는 단정하고 깊이 있는 코드를 짓습니다.
+            </p>
+
+            <!-- 인터랙티브 위젯: 오늘의 독서 문장 한 줄 생성기 -->
+            <div class="max-w-xl mx-auto mb-12 p-6 rounded-2xl border transition-all duration-300"
+                 :class="darkMode ? 'bg-gray-900/50 border-gray-800 hover:border-accentSage/40' : 'bg-white border-amber-100 hover:shadow-xl shadow-amber-900/5'">
+                <div class="flex items-center justify-between mb-4 border-b pb-2" :class="darkMode ? 'border-gray-800' : 'border-amber-50'">
+                    <span class="text-xs font-semibold text-gray-400 flex items-center gap-2">
+                        <i class="fa-solid fa-bookmark text-accentGreen dark:text-accentSage"></i> 민재의 사색 상자
+                    </span>
+                    <button @click="generateNewQuote()" class="text-xs text-accentGreen dark:text-accentSage hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i> 다른 생각 읽기
+                    </button>
+                </div>
+                <!-- 문장 출력부 -->
+                <p class="font-serif-custom text-md italic leading-relaxed text-gray-700 dark:text-gray-300 min-h-[3.5rem] flex items-center justify-center transition-all duration-300"
+                   x-text="currentQuote.text"></p>
+                <p class="text-xs text-right mt-2 text-gray-400" x-text="currentQuote.author"></p>
+            </div>
+
+            <!-- CTA 버튼 -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#projects" class="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-accentGreen text-white font-medium hover:bg-opacity-95 transition-all shadow-md hover:shadow-lg text-center">
+                    <i class="fa-solid fa-code-commit mr-2"></i> 프로젝트 감상하기
+                </a>
+                <a href="#contact" class="w-full sm:w-auto px-8 py-3.5 rounded-lg font-medium border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all text-center">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> 사색을 함께 나누기
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. ABOUT ME SECTION -->
+    <section id="about" class="py-24 px-6 border-t" :class="darkMode ? 'border-gray-800 bg-gray-950/20' : 'border-amber-100 bg-amber-50/20'">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- 프로필 그래픽 / 카드 디자인 (좌측 5열) -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="relative w-72 h-80 rounded-2xl overflow-hidden p-1 shadow-xl transition-transform hover:scale-[1.02] duration-300"
+                         :class="darkMode ? 'bg-gradient-to-br from-accentSage to-gray-800' : 'bg-gradient-to-br from-accentGreen to-amber-200'">
+                        <div class="w-full h-full rounded-xl flex flex-col justify-between p-6 overflow-hidden relative"
+                             :class="darkMode ? 'bg-zinc-950' : 'bg-white'">
+                            
+                            <!-- 상단 브랜드 로고 느낌 -->
+                            <div class="flex justify-between items-start">
+                                <span class="font-serif-custom text-2xl font-bold text-accentGreen dark:text-accentSage">민재</span>
+                                <i class="fa-solid fa-circle text-accentGreen dark:text-accentSage text-xs"></i>
+                            </div>
+
+                            <!-- 미드 영역에 일러스트 형태 대신 세련된 타이포 그래픽 -->
+                            <div class="my-6">
+                                <div class="text-xs uppercase tracking-widest text-gray-400 mb-1">Developer & Reader</div>
+                                <div class="text-3xl font-extrabold font-serif-custom">김민재</div>
+                                <div class="text-sm text-gray-500 mt-2">자유로움 안에서 가장 단단한 코드를 발견하는 사람.</div>
+                            </div>
+
+                            <!-- 하단 상세 -->
+                            <div class="border-t pt-4 text-xs space-y-1 text-gray-400" :class="darkMode ? 'border-gray-800' : 'border-amber-50'">
+                                <div class="flex justify-between"><span>학과</span><span class="font-medium text-gray-700 dark:text-gray-300">컴퓨터소프트웨어공학과</span></div>
+                                <div class="flex justify-between"><span>소속</span><span class="font-medium text-gray-700 dark:text-gray-300">동양미래대학교</span></div>
+                                <div class="flex justify-between"><span>관심</span><span class="font-medium text-gray-700 dark:text-gray-300">Web, AI, UI/UX</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 자기소개 글 및 핵심 역량 (우측 7열) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <h2 class="text-3xl font-bold font-serif-custom text-accentGreen dark:text-accentSage">
+                        어제보다 더 유연하고, <br>오늘 더 깊게 생각합니다.
+                    </h2>
+                    
+                    <p class="leading-relaxed text-gray-600 dark:text-gray-400">
+                        컴퓨터를 공부하며 마주한 가장 매력적인 점은 무한한 자유로움 속에서 논리적 집합을 만들어 나가는 과정이었습니다. 저는 틀에 짜인 생각보다 문제를 다각도로 관찰하는 것을 지향합니다.
+                    </p>
+                    <p class="leading-relaxed text-gray-600 dark:text-gray-400">
+                        코딩이 풀리지 않을 때는 늘 책장을 넘깁니다. 도서가 제공하는 구조적이고 정제된 문장 구조들은 복잡해진 코드의 구조를 정리해 주고 더 나은 추상화 방향을 일깨워주기 때문입니다. 언제나 깔끔하고 읽기 쉬운 코드가 좋은 코딩이라는 철학을 품고 동료들과의 협업 및 지식 나눔을 추구합니다.
+                    </p>
+
+                    <!-- 핵심 관심 분야 아이콘 그룹 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                        <div class="p-4 rounded-xl border flex items-start gap-4 transition-all duration-200 hover:bg-white dark:hover:bg-zinc-900"
+                             :class="darkMode ? 'border-gray-800' : 'border-amber-100 bg-white/50'">
+                            <span class="text-xl p-2.5 rounded-lg bg-emerald-500/10 text-emerald-500">
+                                <i class="fa-solid fa-laptop-code"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-bold">프론트엔드/풀스택</h4>
+                                <p class="text-xs text-gray-500 mt-1">HTML, Tailwind CSS, JavaScript를 사용한 편안하고 미려한 사용자 중심 화면 개발</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl border flex items-start gap-4 transition-all duration-200 hover:bg-white dark:hover:bg-zinc-900"
+                             :class="darkMode ? 'border-gray-800' : 'border-amber-100 bg-white/50'">
+                            <span class="text-xl p-2.5 rounded-lg bg-amber-500/10 text-amber-500">
+                                <i class="fa-solid fa-mug-hot"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-bold">독서와 글쓰기</h4>
+                                <p class="text-xs text-gray-500 mt-1">생각을 명확히 정의하는 인문 서적 독서 및 기술 문서 작성, 기록 공유</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. MY BOOKSHELF SECTION (독서 테마 인터랙티브 카드 공간) -->
+    <section id="bookshelf" class="py-24 px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <span class="text-xs uppercase tracking-widest font-semibold text-accentGreen dark:text-accentSage">My Book recommendations</span>
+            <h2 class="text-3xl font-extrabold font-serif-custom mt-2">사색가의 서재</h2>
+            <p class="text-sm text-gray-500 mt-2">개발의 한계를 허물어 준, 마음속 인생 서적들을 나눕니다.</p>
+        </div>
+
+        <!-- 가상 책장 뷰어 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <template x-for="book in books" :key="book.title">
+                <div class="rounded-2xl border overflow-hidden p-6 transition-all duration-300 flex flex-col justify-between"
+                     :class="darkMode ? 'bg-gray-900/40 border-gray-800 hover:border-accentSage/60 hover:shadow-2xl hover:shadow-black/50' : 'bg-white border-amber-100/80 hover:shadow-xl hover:shadow-amber-900/5'">
+                    
+                    <div>
+                        <!-- 책 디자인 컨셉의 헤더 -->
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-16 h-24 rounded-r-md flex flex-col justify-between p-2 shadow-md relative overflow-hidden text-white font-serif-custom shrink-0"
+                                 :class="book.color">
+                                <div class="w-1 bg-black/10 absolute left-0 top-0 bottom-0"></div>
+                                <span class="text-[9px] font-bold tracking-widest uppercase opacity-75">Book</span>
+                                <span class="text-[10px] font-bold truncate" x-text="book.title"></span>
+                                <div class="text-[8px] text-right opacity-60">민재 서재</div>
+                            </div>
+                            <div>
+                                <h3 class="font-serif-custom font-bold text-lg" x-text="book.title"></h3>
+                                <p class="text-xs text-gray-400" x-text="book.author"></p>
+                                <span class="inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full"
+                                      :class="darkMode ? 'bg-gray-800 text-gray-400' : 'bg-gray-100 text-gray-600'"
+                                      x-text="book.category"></span>
+                            </div>
+                        </div>
+
+                        <!-- 서평 & 느낀점 -->
+                        <div class="space-y-3 mb-6">
+                            <blockquote class="italic text-xs border-l-2 pl-3 border-accentSage font-serif-custom text-gray-500 dark:text-gray-400" x-text="'&ldquo; ' + book.quote + ' &rdquo;'"></blockquote>
+                            <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-400" x-text="book.review"></p>
+                        </div>
+                    </div>
+
+                    <!-- 서평 공감 버튼 (인터랙티브 리액션) -->
+                    <div class="border-t pt-4 flex justify-between items-center" :class="darkMode ? 'border-gray-800' : 'border-amber-50'">
+                        <span class="text-xs text-gray-400">책에서 배운 가치</span>
+                        <button @click="likeBook(book)" 
+                                class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full transition-all"
+                                :class="book.liked ? 'bg-red-500/10 text-red-500' : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500'">
+                            <i class="fa-heart" :class="book.liked ? 'fa-solid' : 'fa-regular'"></i>
+                            <span x-text="book.likes"></span>
+                        </button>
+                    </div>
+
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- 5. PORTFOLIO PROJECTS SECTION -->
+    <section id="projects" class="py-24 px-6 border-t" :class="darkMode ? 'border-gray-800 bg-gray-950/10' : 'border-amber-100 bg-amber-50/10'">
+        <div class="max-w-6xl mx-auto">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+                <div>
+                    <span class="text-xs uppercase tracking-widest font-semibold text-accentGreen dark:text-accentSage">Selected works</span>
+                    <h2 class="text-3xl font-extrabold font-serif-custom mt-2">사색이 구현된 프로젝트</h2>
+                    <p class="text-sm text-gray-500 mt-2">상상하고 책에서 배운 원리를 실체로 옮겨낸 작품들을 소개합니다.</p>
+                </div>
+                <!-- 카테고리 필터 필터링 인터랙션 -->
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="filter in ['전체', '웹서비스', '사이드 앱']">
+                        <button @click="activeFilter = filter" 
+                                class="px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200"
+                                :class="activeFilter === filter ? 'bg-accentGreen text-white' : 'bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700'"
+                                x-text="filter"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- 프로젝트 카드 리스트 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <template x-for="project in filteredProjects()" :key="project.id">
+                    <div class="group rounded-2xl border overflow-hidden transition-all duration-300 flex flex-col justify-between"
+                         :class="darkMode ? 'bg-gray-900/30 border-gray-800 hover:border-accentSage/40 hover:-translate-y-1' : 'bg-white border-amber-100 hover:shadow-xl hover:-translate-y-1'">
+                        
+                        <div>
+                            <!-- 가상 비주얼 이미지 영역 (순수 CSS와 이모지로 감성 높임) -->
+                            <div class="h-48 relative overflow-hidden flex items-center justify-center text-white" :class="project.bgColor">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                                <div class="text-5xl transform group-hover:scale-110 transition-transform duration-300 z-10" x-html="project.icon"></div>
+                                <span class="absolute top-4 left-4 text-xs font-semibold uppercase tracking-wider bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full text-white" x-text="project.tag"></span>
+                            </div>
+
+                            <!-- 프로젝트 명세 -->
+                            <div class="p-6">
+                                <h3 class="font-bold text-xl mb-2 font-serif-custom group-hover:text-accentGreen dark:group-hover:text-accentSage transition-colors" x-text="project.title"></h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 line-clamp-3" x-text="project.description"></p>
+                                
+                                <!-- 기술 스택 칩스 -->
+                                <div class="flex flex-wrap gap-1.5 mb-4">
+                                    <template x-for="tech in project.techStack">
+                                        <span class="text-[10px] px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400" x-text="tech"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 상세 보기 링크 (클릭 시 모달) -->
+                        <div class="px-6 pb-6 pt-2 border-t" :class="darkMode ? 'border-gray-800' : 'border-amber-50'">
+                            <button @click="openProjectModal(project)" class="text-xs font-semibold text-accentGreen dark:text-accentSage hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-magnifying-glass"></i> 자세한 사색과 기능 분석
+                            </button>
+                        </div>
+
+                    </div>
+                </template>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 6. CONTACT SECTION -->
+    <section id="contact" class="py-24 px-6 max-w-4xl mx-auto">
+        <div class="text-center mb-16">
+            <span class="text-xs uppercase tracking-widest font-semibold text-accentGreen dark:text-accentSage">Get in touch</span>
+            <h2 class="text-3xl font-extrabold font-serif-custom mt-2">새로운 장을 열어갈 대화</h2>
+            <p class="text-sm text-gray-500 mt-2">언제든 메일이나 글을 남겨주시면, 따뜻한 차 한 잔과 함께 정독하겠습니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            
+            <!-- 연락 정보 카드 (좌측 5열) -->
+            <div class="md:col-span-5 space-y-4">
+                <div class="p-6 rounded-2xl border" :class="darkMode ? 'bg-gray-900/30 border-gray-800' : 'bg-white border-amber-100'">
+                    <h3 class="font-bold text-lg mb-6 font-serif-custom">연락 채널</h3>
+                    
+                    <div class="space-y-4 text-sm">
+                        <div class="flex items-center gap-4">
+                            <span class="p-2.5 rounded-lg bg-accentGreen/10 text-accentGreen dark:text-accentSage">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs text-gray-400">이메일 주소</div>
+                                <div class="font-medium">minjae@dongyang.ac.kr</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <span class="p-2.5 rounded-lg bg-accentGreen/10 text-accentGreen dark:text-accentSage">
+                                <i class="fa-brands fa-github"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs text-gray-400">깃허브 허브</div>
+                                <div class="font-medium">github.com/minjae-developer</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <span class="p-2.5 rounded-lg bg-accentGreen/10 text-accentGreen dark:text-accentSage">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs text-gray-400">활동 공간</div>
+                                <div class="font-medium">대한민국, 서울 구로구</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 깃허브 배포 가이드라인 미니 위젯 -->
+                <div class="p-6 rounded-2xl border bg-accentGreen text-white space-y-3 shadow-md">
+                    <h4 class="font-serif-custom font-bold text-sm"><i class="fa-solid fa-circle-info mr-1"></i> 과제 제출을 위한 배포 꿀팁!</h4>
+                    <p class="text-xs leading-relaxed opacity-90">
+                        이 포트폴리오는 바로 업로드할 수 있게 반응형 레이아웃과 모든 코드가 완벽하게 패키징되어 있습니다. 소스코드를 복사해 <strong>index.html</strong>로 업로드하세요!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 문의 접수 폼 (우측 7열) -->
+            <div class="md:col-span-7">
+                <form @submit.prevent="submitContactForm()" 
+                      class="p-8 rounded-2xl border space-y-4 transition-all duration-300"
+                      :class="darkMode ? 'bg-gray-900/30 border-gray-800' : 'bg-white border-amber-100'">
+                    
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-gray-400">이름 또는 단체명</label>
+                        <input type="text" x-model="formData.name" required
+                               class="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-accentGreen/50 transition-all text-sm bg-transparent"
+                               :class="darkMode ? 'border-gray-800 focus:border-accentSage' : 'border-amber-100 focus:border-accentGreen'"
+                               placeholder="홍길동">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-gray-400">회신받으실 이메일</label>
+                        <input type="email" x-model="formData.email" required
+                               class="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-accentGreen/50 transition-all text-sm bg-transparent"
+                               :class="darkMode ? 'border-gray-800 focus:border-accentSage' : 'border-amber-100 focus:border-accentGreen'"
+                               placeholder="your@email.com">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-gray-400">사색의 메시지</label>
+                        <textarea x-model="formData.message" rows="4" required
+                                  class="w-full px-4 py-2.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-accentGreen/50 transition-all text-sm bg-transparent"
+                                  :class="darkMode ? 'border-gray-800 focus:border-accentSage' : 'border-amber-100 focus:border-accentGreen'"
+                                  placeholder="민재 님과 나누고 싶은 아이디어나 도서, 협업 주제를 입력해 주세요."></textarea>
+                    </div>
+
+                    <!-- 전송 버튼 -->
+                    <button type="submit" class="w-full py-3 bg-accentGreen text-white font-medium rounded-lg hover:bg-opacity-95 transition-all shadow-md text-sm">
+                        <i class="fa-solid fa-paper-plane mr-2"></i> 대화 시작하기
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer class="py-12 border-t text-center text-xs text-gray-400"
+            :class="darkMode ? 'border-gray-800 bg-black' : 'border-amber-100 bg-amber-50/10'">
+        <div class="max-w-6xl mx-auto px-6 space-y-4">
+            <div class="font-serif-custom text-base font-bold text-accentGreen dark:text-accentSage">
+                김민재 | Minjae Kim
+            </div>
+            <p>본 페이지는 동양미래대학교 소프트웨어공학과 SW개발도구활용 강의 과제 제출을 위해 제작되었습니다.</p>
+            <p>&copy; 2026 Minjae Kim. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE MODAL 1: 프로젝트 상세 분석 팝업 -->
+    <div x-show="projectModalOpen" 
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         x-cloak>
+        <div class="max-w-xl w-full rounded-2xl overflow-hidden shadow-2xl relative border"
+             :class="darkMode ? 'bg-zinc-900 border-zinc-800 text-gray-200' : 'bg-white border-amber-100 text-gray-800'"
+             @click.away="projectModalOpen = false">
+            
+            <!-- 모달 상단 헤더 비주얼 -->
+            <div class="h-40 relative flex items-center justify-center text-white" :class="selectedProject.bgColor">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="text-6xl z-10" x-html="selectedProject.icon"></div>
+                <button @click="projectModalOpen = false" class="absolute top-4 right-4 bg-black/40 hover:bg-black/60 transition-all rounded-full p-2 text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 모달 내부 내용 -->
+            <div class="p-6 space-y-4">
+                <div>
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-accentSage" x-text="selectedProject.tag"></span>
+                    <h3 class="font-serif-custom font-extrabold text-2xl" x-text="selectedProject.title"></h3>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-bold text-sm text-accentGreen dark:text-accentSage"><i class="fa-solid fa-feather mr-1"></i> 사색적 설계 배경</h4>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed" x-text="selectedProject.thoughtBackground"></p>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="font-bold text-sm text-accentGreen dark:text-accentSage"><i class="fa-solid fa-star-of-life mr-1"></i> 핵심 기능 아키텍처</h4>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed" x-text="selectedProject.coreFeature"></p>
+                </div>
+
+                <!-- 기술적 상세 요약 -->
+                <div class="bg-gray-100 dark:bg-gray-800/50 p-4 rounded-xl text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">개발 언어 및 툴</span>
+                        <span class="font-bold" x-text="selectedProject.techStack ? selectedProject.techStack.join(', ') : ''"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">라이브 링크</span>
+                        <span class="font-bold text-accentGreen dark:text-accentSage cursor-pointer hover:underline">준비 중</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE MODAL 2: 메일 전송 성공 모달 -->
+    <div x-show="toastOpen" 
+         class="fixed bottom-6 right-6 z-50 p-4 max-w-sm rounded-2xl shadow-xl flex items-center gap-4 border"
+         :class="darkMode ? 'bg-zinc-900 border-zinc-800 text-gray-200' : 'bg-white border-amber-100 text-gray-800'"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-2"
+         x-cloak>
+        <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-500 text-lg">
+            <i class="fa-regular fa-circle-check"></i>
+        </div>
+        <div class="flex-1">
+            <h4 class="font-bold text-sm">사색을 접수했습니다</h4>
+            <p class="text-xs text-gray-400 mt-0.5" x-text="formData.name + '님께 곧 회신하겠습니다.'"></p>
+        </div>
+        <button @click="toastOpen = false" class="text-gray-400 hover:text-gray-200">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- SCRIPT LOGIC (인터랙션 데이터 정의) -->
+    <script>
+        function portfolioApp() {
+            return {
+                darkMode: false,
+                mobileMenuOpen: false,
+                projectModalOpen: false,
+                toastOpen: false,
+                activeFilter: '전체',
+                selectedProject: {},
+                
+                formData: {
+                    name: '',
+                    email: '',
+                    message: ''
+                },
+
+                // 오늘의 독서 문장 어록 모음
+                quotes: [
+                    { text: "“단정하고 정제된 코드를 보면 마치 잘 쓰인 한 편의 클래식 수필집을 읽는 기분이 듭니다.”", author: "- 개발자 김민재의 독서 노트 중 -" },
+                    { text: "“자유는 질서의 부재가 아닌, 스스로가 설정한 단단한 내적 규범 속에서만 피어납니다.”", author: "- 헤르만 헤세, 데미안을 읽으며 -" },
+                    { text: "“좋은 프로그래머는 사람이 이해할 수 있는 코드를 작성한다.”", author: "- 마틴 파울러, 리팩터링 -" },
+                    { text: "“완벽함이란 더 이상 보탤 것이 없을 때가 아니라, 더 이상 뺄 것이 없을 때 완성된다.”", author: "- 생텍쥐페리 -" },
+                    { text: "“때로 멈추어 여백을 감상하는 법을 배우는 것, 그것이 더 나은 아키텍처를 그리는 비결입니다.”", author: "- 김민재의 개발 사색 -" }
+                ],
+                currentQuote: {},
+
+                // 사색가 추천 도서 리스트 (인터랙션 연동)
+                books: [
+                    {
+                        title: "데미안",
+                        author: "헤르만 헤세",
+                        category: "자아 성찰",
+                        quote: "내 속에서 솟아 나오려는 것, 바로 그것을 나는 살아보려고 했다.",
+                        review: "틀에 박힌 코딩 패턴에서 벗어나 제 안의 독창적인 아이디어를 자유롭게 시도하고 확장할 수 있는 내적 용기를 일깨워준 고마운 작품입니다.",
+                        color: "bg-gradient-to-br from-emerald-800 to-emerald-950",
+                        likes: 42,
+                        liked: false
+                    },
+                    {
+                        title: "클린 코드",
+                        author: "로버트 C. 마틴",
+                        category: "소프트웨어 장인 정신",
+                        quote: "깨끗한 코드는 읽기 쉽고 설계자의 의도가 명확히 전달된다.",
+                        review: "잘 다듬어진 책 한 권을 읽을 때 마음이 편안해지는 것처럼, 내가 지은 코드 역시 동료 개발자들에게 문학작품 같은 평온함을 선사해야 함을 깨닫게 되었습니다.",
+                        color: "bg-gradient-to-br from-indigo-800 to-indigo-950",
+                        likes: 58,
+                        liked: false
+                    },
+                    {
+                        title: "사피엔스",
+                        author: "유발 하라리",
+                        category: "인문 / 문명사",
+                        quote: "우리가 서로를 신뢰할 수 있게 된 것은 '보이지 않는 가상'을 믿는 상상력 덕분이었다.",
+                        review: "기술이 지향하는 가치가 결국 사람에 있음을 늘 복기하게 해줍니다. 기술과 인간 사회를 잇는 친근한 브릿지 개발자가 되겠다는 목표를 세운 계기입니다.",
+                        color: "bg-gradient-to-br from-amber-800 to-amber-950",
+                        likes: 31,
+                        liked: false
+                    }
+                ],
+
+                // 프로젝트 목록 데이터
+                projects: [
+                    {
+                        id: 1,
+                        title: "PageTurner: 사색 도서 기록장",
+                        description: "독서의 가치와 성찰을 웹 브라우저에서 편리하게 보관할 수 있는 도서 로그 아카이빙 플랫폼입니다. 직관적인 UI 설계로 편안한 독서 습관을 조장합니다.",
+                        tag: "웹서비스",
+                        icon: "<i class='fa-solid fa-book-bookmark text-amber-100'></i>",
+                        bgColor: "bg-gradient-to-tr from-accentGreen to-emerald-800",
+                        techStack: ["HTML5", "CSS3", "Tailwind", "JavaScript"],
+                        thoughtBackground: "책을 읽고 생기는 단상을 즉각 기록하고 정리하고 싶다는 욕구에서 출발했습니다. 복잡하고 무거운 기능들을 모두 비워내고 마치 깨끗한 한 편의 원고지에 내 생각을 기록하는 '미니멀 독서장'의 가치에 충실하게 지었습니다.",
+                        coreFeature: "카테고리별 독서 평점 기능, 감동 깊은 인용문 별도 아카이브 기능, 마크다운 형식의 개인 메모 변형 렌더링 지원."
+                    },
+                    {
+                        id: 2,
+                        title: "Librarian AI: 책벌레를 위한 도서 추천 인프라",
+                        description: "Gemini API를 활용하여 사용자의 현재 기분이나 상태에 적합한 인문학 도서 및 기술적 조언이 가득 담긴 지혜의 소책자를 즉각 기획하고 추천하는 AI 서비스입니다.",
+                        tag: "웹서비스",
+                        icon: "<i class='fa-solid fa-wand-magic-sparkles text-amber-200'></i>",
+                        bgColor: "bg-gradient-to-tr from-violet-700 to-purple-900",
+                        techStack: ["Gemini AI API", "NodeJS", "Tailwind CSS"],
+                        thoughtBackground: "무수한 도서들 사이에서 오늘 내 마음에 필요한 책 한 권을 고르는 수고를 즐거움으로 바꾸고자 설계했습니다. 단순 분류 필터링을 넘어 사상과 지향성을 매칭하는 초정밀 언어 모델 추천 방식입니다.",
+                        coreFeature: "마음 감정 키워드를 AI가 파악하여 실시간 프롬프트를 구성, Open Library DB를 연결하여 가용 도서 실시간 표출."
+                    },
+                    {
+                        id: 3,
+                        title: "GitBook-Reader: 마크다운 전용 뷰어",
+                        description: "깃허브에 게시된 테크니컬 마크다운 문서들의 계층 구조를 책의 차례처럼 입체적으로 변환하여 몰입할 수 있도록 돕는 리더기형 사이드 크롬 익스텐션입니다.",
+                        tag: "사이드 앱",
+                        icon: "<i class='fa-brands fa-github-alt text-amber-100'></i>",
+                        bgColor: "bg-gradient-to-tr from-cyan-700 to-indigo-800",
+                        techStack: ["Web Extension API", "Tailwind", "JS ES6"],
+                        thoughtBackground: "방대한 깃허브 오픈소스 기술 문서들을 볼 때 눈이 피로하고 계층 구조 파악이 어려웠던 문제를 정갈한 웹북 구조로 환원하여 가독성을 극적으로 증강시키고자 기획했습니다.",
+                        coreFeature: "마크다운 헤드 요소(H1~H4) 자동 북마크 리스트 생성, 야간 전용 황색 조명 가독 안구 보호 스킨 전환 기능."
+                    }
+                ],
+
+                // 초기 구동 로직
+                init() {
+                    // 첫 로드 시 랜덤 문장 지정
+                    this.generateNewQuote();
+                    
+                    // 디바이스의 다크모드 preference 읽어오기
+                    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                        this.darkMode = true;
+                    }
+                },
+
+                // 다크모드 전환
+                toggleDarkMode() {
+                    this.darkMode = !this.darkMode;
+                },
+
+                // 랜덤 추천 구절 생성기
+                generateNewQuote() {
+                    let index;
+                    do {
+                        index = Math.floor(Math.random() * this.quotes.length);
+                    } while (this.quotes[index] === this.currentQuote);
+                    
+                    this.currentQuote = this.quotes[index];
+                },
+
+                // 도서 평점/공감 인터랙션 구현
+                likeBook(book) {
+                    if (!book.liked) {
+                        book.likes++;
+                        book.liked = true;
+                    } else {
+                        book.likes--;
+                        book.liked = false;
+                    }
+                },
+
+                // 카테고리 필터링
+                filteredProjects() {
+                    if (this.activeFilter === '전체') {
+                        return this.projects;
+                    }
+                    return this.projects.filter(p => p.tag === this.activeFilter);
+                },
+
+                // 프로젝트 모달 오픈
+                openProjectModal(project) {
+                    this.selectedProject = project;
+                    this.projectModalOpen = true;
+                },
+
+                // 접수 폼 전송 액션 시뮬레이션
+                submitContactForm() {
+                    this.toastOpen = true;
+                    setTimeout(() => {
+                        this.toastOpen = false;
+                        this.formData.name = '';
+                        this.formData.email = '';
+                        this.formData.message = '';
+                    }, 4000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
